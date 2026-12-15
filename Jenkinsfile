@@ -1,8 +1,12 @@
 pipeline {
     agent any
 
+    tools {
+        maven 'Maven3'
+    }
+
     environment {
-        // IMPORTANT: Replace 'your-dockerhub-username' with your actual Docker Hub ID
+        // REPLACE 'your-dockerhub-username' with your actual Docker Hub username
         DOCKER_IMAGE = "your-dockerhub-username/interest-calculator"
         DOCKER_CREDENTIALS_ID = "dockerhub-credentials"
     }
@@ -16,8 +20,7 @@ pipeline {
 
         stage('2. Maven Build & JUnit Test') {
             steps {
-                // Uses the Maven Wrapper (.mvn / mvnw.cmd) included in your repo
-                bat 'mvnw.cmd clean package'
+                bat 'mvn clean package'
             }
             post {
                 always {
@@ -54,4 +57,5 @@ pipeline {
         }
     }
 }
+
 
