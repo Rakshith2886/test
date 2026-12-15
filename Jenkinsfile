@@ -7,7 +7,7 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = "rakshith2886/interest-calculator"
-        DOCKER_CREDENTIALS_ID = "dockerhub-credentials"
+        DOCKER_CREDENTIALS_ID = "dockerhub-credential"
     }
 
     stages {
