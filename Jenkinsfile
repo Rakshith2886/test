@@ -4,7 +4,7 @@ pipeline {
     environment {
         // IMPORTANT: Replace 'your-dockerhub-username' with your actual Docker Hub ID
         DOCKER_IMAGE = "your-dockerhub-username/interest-calculator"
-        DOCKER_CREDENTIALS_ID = "dockerhub-credential"
+        DOCKER_CREDENTIALS_ID = "dockerhub-credentials"
     }
 
     stages {
