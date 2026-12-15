@@ -5,7 +5,7 @@ pipeline {
         // Replace 'your-dockerhub-username' with your actual Docker Hub ID
         DOCKER_IMAGE = "your-dockerhub-username/interest-calculator"
         // Must match the Credential ID you create in Jenkins
-        DOCKER_CREDENTIALS_ID = "dockerhub-credentials"
+        DOCKER_CREDENTIALS_ID = "dockerhub-credential"
     }
 
     stages {
