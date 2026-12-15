@@ -6,8 +6,7 @@ pipeline {
     }
 
     environment {
-        // REPLACE 'your-dockerhub-username' with your actual Docker Hub username
-        DOCKER_IMAGE = "your-dockerhub-username/interest-calculator"
+        DOCKER_IMAGE = "rakshith2886/interest-calculator"
         DOCKER_CREDENTIALS_ID = "dockerhub-credentials"
     }
 
@@ -57,5 +56,3 @@ pipeline {
         }
     }
 }
-
-
