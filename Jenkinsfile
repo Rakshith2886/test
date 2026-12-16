@@ -2,57 +2,65 @@ pipeline {
     agent any
 
     tools {
+        jdk 'JDK25'
         maven 'Maven3'
     }
 
     environment {
-        DOCKER_IMAGE = "rakshith2886/interest-calculator"
-        DOCKER_CREDENTIALS_ID = "dockerhub-credential"
+        IMAGE_NAME = 'rakshith2886/dockerhub-java-app'
+        IMAGE_TAG  = 'latest'
     }
 
     stages {
-        stage('1. Pull from GitHub') {
+        stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('2. Maven Build & JUnit Test') {
+        stage('Build') {
             steps {
-                bat 'mvn clean package'
-            }
-            post {
-                always {
-                    junit '**/target/surefire-reports/*.xml'
-                }
+                bat 'mvn -B clean package'
             }
         }
 
-        stage('3. Build Docker Image') {
+        stage('Docker Build') {
             steps {
-                bat "docker build -t %DOCKER_IMAGE%:%BUILD_NUMBER% -t %DOCKER_IMAGE%:latest ."
+                bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
             }
         }
 
-        stage('4. Push Image to Docker Hub') {
+        stage('Docker Hub Login and Push') {
             steps {
                 withCredentials([usernamePassword(
-                    credentialsId: "dockerhub-credential",
+                    credentialsId: 'dockerhub-credentials',
                     usernameVariable: 'DOCKER_USER',
-                    passwordVariable: 'DOCKER_PASS'
+                    passwordVariable: 'DOCKER_TOKEN'
                 )]) {
-                    bat "echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin"
-                    bat "docker push %DOCKER_IMAGE%:%BUILD_NUMBER%"
-                    bat "docker push %DOCKER_IMAGE%:latest"
-                    bat "docker logout"
+                    bat '''
+                        @echo off
+                        powershell -Command "$env:DOCKER_TOKEN | docker login -u $env:DOCKER_USER --password-stdin"
+                        if errorlevel 1 exit /b 1
+                        docker push %IMAGE_NAME%:%IMAGE_TAG%
+                        if errorlevel 1 exit /b 1
+                        docker logout
+                    '''
                 }
             }
         }
     }
 
     post {
+        success {
+            echo 'Application built and Docker image pushed successfully.'
+        }
+        failure {
+            echo 'Pipeline failed. Check the Console Output.'
+        }
         always {
-            bat "docker rmi %DOCKER_IMAGE%:%BUILD_NUMBER% %DOCKER_IMAGE%:latest || exit /b 0"
+            echo 'Pipeline execution finished.'
         }
     }
 }
+
+
